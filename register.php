@@ -17,7 +17,9 @@ $appName = 'E-Clearance';
     <aside class="register-side">
       <a class="back-link" href="index.php">← Back to login</a>
       <div class="register-brand-card">
-        <div class="brand-badge">CSA</div>
+        <img src="assets/images/csa-logo.png"
+          alt="Colegio San Agustin – Biñan"
+          class="auth-logo" style="width: 100px; height: 100px; object-fit: contain;">
         <span class="section-kicker light-kicker">Student Portal</span>
         <h1>Create your E-Clearance account.</h1>
         <p>Register once, submit your clearance request online, and follow your progress without repeatedly visiting offices for updates.</p>

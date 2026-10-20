@@ -18,7 +18,9 @@ $appName = 'E-Clearance';
     <section class="auth-brand-panel">
       <div class="brand-overlay"></div>
       <div class="brand-content">
-        <div class="brand-badge">CSA</div>
+        <img src="assets/images/csa-logo.png"
+          alt="Colegio San Agustin – Biñan"
+          class="auth-logo"     style="width: 100px; height: 100px; object-fit: contain;">
         <p class="eyebrow light">Colegio San Agustin – Biñan</p>
         <h1>Clearance made <span>simpler.</span></h1>
         <p class="brand-copy">A clean, centralized student clearance experience designed for faster processing, clearer status tracking, and a more organized campus workflow.</p>
