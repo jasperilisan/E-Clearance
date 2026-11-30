@@ -71,6 +71,15 @@ $appName = 'E-Clearance';
 
         <form class="auth-form demo-form" data-redirect="dashboard.php">
           <div class="form-group">
+            <label for="user-type">Sign in as</label>
+            <select id="user-type" name="user_type" required>
+              <option value="student" selected>Student</option>
+              <option value="faculty">Faculty</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="form-group">
             <label for="email">School Email</label>
             <div class="input-wrap">
               <span class="input-icon">✉</span>
@@ -81,7 +90,7 @@ $appName = 'E-Clearance';
           <div class="form-group">
             <div class="label-row">
               <label for="password">Password</label>
-              <a href="#" class="text-link small-link" data-toast="Password recovery is not connected in this front-end demo.">Forgot password?</a>
+              <button type="button" class="text-link small-link forgot-password-trigger" aria-haspopup="dialog" aria-controls="forgot-password-dialog">Forgot password?</button>
             </div>
             <div class="input-wrap">
               <span class="input-icon">●</span>
@@ -101,14 +110,29 @@ $appName = 'E-Clearance';
           </button>
         </form>
 
-        <div class="divider"><span>New to E-Clearance?</span></div>
-
-        <a class="btn btn-outline btn-block" href="register.php">Create Student Account</a>
-
         <p class="security-note"><span>🔒</span> Your information is protected and used only for official clearance transactions.</p>
       </div>
     </main>
   </div>
+
+  <dialog class="forgot-password-dialog" id="forgot-password-dialog" aria-labelledby="forgot-password-title">
+    <div class="dialog-heading">
+      <div>
+        <span class="section-kicker">Account recovery</span>
+        <h2 id="forgot-password-title">Forgot password?</h2>
+      </div>
+      <button type="button" class="dialog-close" aria-label="Close dialog" data-close-forgot-password>×</button>
+    </div>
+    <p>Enter your school email address to start resetting your password.</p>
+    <form id="forgot-password-form" class="auth-form">
+      <div class="form-group">
+        <label for="reset-email">School Email</label>
+        <input id="reset-email" name="email" type="email" placeholder="name@school.edu.ph" autocomplete="email" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Send OTP</button>
+      <button type="button" class="btn btn-outline btn-block" data-close-forgot-password>Cancel</button>
+    </form>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/js/app.js"></script>

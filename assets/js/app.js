@@ -25,19 +25,38 @@ document.querySelectorAll('[data-toast]').forEach((element) => {
   });
 });
 
+const forgotPasswordDialog = document.getElementById('forgot-password-dialog');
+if (forgotPasswordDialog) {
+  document.querySelectorAll('.forgot-password-trigger').forEach((button) => {
+    button.addEventListener('click', () => {
+      forgotPasswordDialog.showModal();
+      forgotPasswordDialog.querySelector('#reset-email').focus();
+    });
+  });
+
+  document.querySelectorAll('[data-close-forgot-password]').forEach((button) => {
+    button.addEventListener('click', () => forgotPasswordDialog.close());
+  });
+
+  forgotPasswordDialog.addEventListener('click', (event) => {
+    if (event.target === forgotPasswordDialog) forgotPasswordDialog.close();
+  });
+
+  document.getElementById('forgot-password-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    showToast('OTP sending is not connected in this demo.');
+  });
+}
+
 document.querySelectorAll('.demo-form').forEach((form) => {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    const newPassword = form.querySelector('#new_password');
-    const confirmPassword = form.querySelector('#confirm_password');
-    if (newPassword && confirmPassword && newPassword.value !== confirmPassword.value) {
-      showToast('Passwords do not match.');
-      confirmPassword.focus();
-      return;
-    }
-
     const submitButton = form.querySelector('button[type="submit"]');
+    const userTypeInput = form.querySelector('[name="user_type"]');
+    const redirect = userTypeInput && userTypeInput.value === 'admin'
+      ? 'admin_dashboard.php'
+      : form.dataset.redirect || 'dashboard.php';
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.dataset.originalText = submitButton.innerHTML;
@@ -45,7 +64,7 @@ document.querySelectorAll('.demo-form').forEach((form) => {
     }
 
     setTimeout(() => {
-      window.location.href = form.dataset.redirect || 'dashboard.php';
+      window.location.href = redirect;
     }, 550);
   });
 });
@@ -70,3 +89,23 @@ document.querySelectorAll('.nav-item[href^="#"]').forEach((link) => {
     if (sidebar) sidebar.classList.remove('open');
   });
 });
+
+const adminSections = document.querySelectorAll('.admin-nav-section[id]');
+if (adminSections.length && 'IntersectionObserver' in window) {
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      document.querySelectorAll('.sidebar-nav .nav-item[href^="#"]').forEach((link) => {
+        const active = link.hash === `#${entry.target.id}`;
+        link.classList.toggle('active', active);
+        if (active) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+
+  adminSections.forEach((section) => sectionObserver.observe(section));
+}
