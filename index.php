@@ -135,6 +135,6 @@ $appName = 'E-Clearance';
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/app.js?v=<?= @filemtime(__DIR__ . '/assets/js/app.js') ?>"></script>
 </body>
 </html>

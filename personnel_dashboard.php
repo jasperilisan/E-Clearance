@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // Shared dashboard for Personnel accounts (Clearing Officers and Faculty Members).
 // Demo data only. In the real system the office and role come from the logged-in account.
 $personnelName = 'Maria Lopez';

@@ -54,9 +54,13 @@ document.querySelectorAll('.demo-form').forEach((form) => {
 
     const submitButton = form.querySelector('button[type="submit"]');
     const userTypeInput = form.querySelector('[name="user_type"]');
-    const redirect = userTypeInput && userTypeInput.value === 'admin'
-      ? 'admin_dashboard.php'
-      : form.dataset.redirect || 'dashboard.php';
+    const role = userTypeInput ? userTypeInput.value : 'student';
+    const destinations = {
+      student: 'dashboard.php',
+      faculty: 'personnel_dashboard.php',
+      admin: 'admin_dashboard.php',
+    };
+    const redirect = destinations[role] || form.dataset.redirect || 'dashboard.php';
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.dataset.originalText = submitButton.innerHTML;
