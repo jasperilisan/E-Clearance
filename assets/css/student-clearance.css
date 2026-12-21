@@ -1,0 +1,327 @@
+.clearance-content {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 28px clamp(18px, 3vw, 38px) 48px;
+}
+
+.clearance-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 auto 18px;
+}
+
+.clearance-toolbar h2 {
+  margin: 4px 0 0;
+  font-size: 23px;
+  letter-spacing: -.04em;
+}
+
+.clearance-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.clearance-paper {
+  width: 100%;
+  padding: clamp(22px, 4vw, 42px);
+  color: #242024;
+  background: #fff;
+  border: 1px solid #d9d2d3;
+  box-shadow: 0 14px 36px rgba(48, 25, 30, .1);
+}
+
+.clearance-paper-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.clearance-paper-meta span:last-child {
+  text-align: right;
+  font-weight: 500;
+}
+
+.clearance-paper-meta b {
+  margin-left: 4px;
+}
+
+.clearance-paper-meta i {
+  display: inline-block;
+  width: 12px;
+}
+
+.clearance-form-header {
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #b6abad;
+  text-align: center;
+}
+
+.clearance-form-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.clearance-school-heading h2,
+.clearance-school-heading h3,
+.clearance-school-heading p {
+  margin: 0;
+}
+
+.clearance-school-heading h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.clearance-school-heading p {
+  margin-top: 3px;
+  font-size: 10px;
+}
+
+.clearance-school-heading strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.clearance-school-heading h3 {
+  margin-top: 3px;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 17px;
+  letter-spacing: .08em;
+}
+
+.clearance-form-code {
+  justify-self: end;
+  color: #766b6e;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.clearance-student-fields {
+  display: grid;
+  grid-template-columns: 1.05fr 1.2fr 1.2fr .48fr .8fr;
+  gap: 9px 13px;
+  margin: 16px 0 14px;
+}
+
+.clearance-field {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  min-height: 25px;
+  border-bottom: 1px solid #5b5355;
+  font-size: 10px;
+}
+
+.clearance-field span {
+  flex: 0 0 auto;
+  color: #3c3537;
+}
+
+.clearance-field b {
+  flex: 1;
+  min-width: 12px;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.field-course {
+  grid-column: span 3;
+}
+
+.field-year {
+  grid-column: span 1;
+}
+
+.field-college {
+  grid-column: span 1;
+}
+
+.clearance-subject-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10px;
+}
+
+.clearance-subject-table th,
+.clearance-subject-table td {
+  border: 1px solid #5b5355;
+}
+
+.clearance-subject-table th {
+  height: 25px;
+  padding: 4px 8px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-align: center;
+}
+
+.clearance-subject-table td {
+  height: 28px;
+  padding: 3px 8px;
+}
+
+.clearance-subject-table th:first-child,
+.clearance-subject-table td:first-child {
+  width: 55%;
+}
+
+.clearance-subject-table th:nth-child(2),
+.clearance-subject-table td:nth-child(2) {
+  width: 27%;
+}
+
+.clearance-subject-table th:last-child,
+.clearance-subject-table td:last-child {
+  width: 18%;
+}
+
+.clearance-office-signoffs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 28px;
+  row-gap: 9px;
+  margin-top: 22px;
+}
+
+.clearance-signoff {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-height: 47px;
+  gap: 4px;
+  color: #383033;
+  font-size: 9px;
+  text-align: center;
+}
+
+.clearance-signature-line {
+  display: block;
+  height: 19px;
+  border-bottom: 1px solid #5b5355;
+}
+
+@media (max-width: 720px) {
+  .clearance-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .clearance-paper {
+    padding: 18px 14px;
+  }
+
+  .clearance-paper-meta {
+    font-size: 8px;
+  }
+
+  .clearance-form-header {
+    grid-template-columns: 48px 1fr 48px;
+    gap: 6px;
+  }
+
+  .clearance-form-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .clearance-school-heading h2 {
+    font-size: 17px;
+  }
+
+  .clearance-school-heading h3 {
+    font-size: 13px;
+  }
+
+  .clearance-form-code {
+    font-size: 7px;
+  }
+
+  .clearance-student-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .field-course,
+  .field-year,
+  .field-college {
+    grid-column: span 1;
+  }
+
+  .clearance-field {
+    font-size: 9px;
+  }
+
+  .clearance-office-signoffs {
+    column-gap: 12px;
+  }
+}
+
+@media print {
+  @page {
+    size: letter landscape;
+    margin: 0.35in;
+  }
+
+  body.clearance-form-page {
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .clearance-form-page .app-shell {
+    display: block;
+    min-height: 0;
+  }
+
+  .clearance-form-page .sidebar,
+  .clearance-form-page .topbar,
+  .clearance-toolbar {
+    display: none !important;
+  }
+
+  .clearance-form-page .main-content {
+    min-width: 0;
+  }
+
+  .clearance-content {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .clearance-paper {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .clearance-paper-meta,
+  .clearance-field,
+  .clearance-subject-table,
+  .clearance-signoff {
+    color: #000;
+  }
+}

@@ -11,6 +11,7 @@ $adminName = 'System Administrator';
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/notifications.css">
 </head>
 <body class="dashboard-page">
   <div class="app-shell">
@@ -51,7 +52,12 @@ $adminName = 'System Administrator';
           <h1>Administrator Dashboard</h1>
         </div>
         <div class="topbar-actions">
-          <button class="icon-button" aria-label="Notifications" data-toast="You have no new administrator notifications.">🔔</button>
+          <button class="icon-button" type="button" aria-label="Notifications" data-toast="You have no new administrator notifications.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+              <path d="M10 21h4"></path>
+            </svg>
+          </button>
           <div class="profile-chip">
             <div class="avatar">SA</div>
             <div><strong><?= htmlspecialchars($adminName) ?></strong><small>Administrator</small></div>
@@ -83,7 +89,7 @@ $adminName = 'System Administrator';
             <div><span>Total Requests</span><strong>42</strong><small>this clearance period</small></div>
           </article>
           <article class="stat-card">
-            <div class="stat-icon pending">⌛</div>
+            <div class="stat-icon pending">◷</div>
             <div><span>Pending</span><strong>14</strong><small>awaiting office review</small></div>
           </article>
           <article class="stat-card">

@@ -69,12 +69,13 @@ $appName = 'E-Clearance';
           <p>Enter your school credentials to continue.</p>
         </div>
 
-        <form class="auth-form demo-form" data-redirect="dashboard.php">
+        <form class="auth-form demo-form" data-redirect="student_dashboard.php">
           <div class="form-group">
             <label for="user-type">Sign in as</label>
             <select id="user-type" name="user_type" required>
               <option value="student" selected>Student</option>
               <option value="faculty">Faculty</option>
+              <option value="clearing_officer">Clearing Officer</option>
               <option value="admin">Admin</option>
             </select>
           </div>

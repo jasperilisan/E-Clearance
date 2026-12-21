@@ -3,7 +3,9 @@ E-CLEARANCE FRONT-END DEMO
 
 Pages
 - index.php       : Login page
-- dashboard.php   : Student dashboard / clearance tracking prototype
+- student_dashboard.php : Student dashboard / clearance tracking prototype
+- personnel_dashboard.php : Faculty dashboard / request review prototype
+- clearing_officer_dashboard.php : Office-assigned clearing officer dashboard (demo defaults to Library)
 - admin_dashboard.php : Administrator dashboard / clearance monitoring prototype
 - assets/css/style.css
 - assets/js/app.js
@@ -17,7 +19,8 @@ How to run with XAMPP
 Important
 - This is FRONT-END ONLY.
 - Login does not save or verify accounts in a database.
-- The login page includes a demo selector for student, faculty, and admin views.
+- The login page includes a demo selector for student, faculty, clearing officer, and admin views.
+- Clearing officer requirements are configured for the assigned office, including Library, Records, Registrar's Office, Accounting Office, and Student Affairs.
 - Selecting Admin opens admin_dashboard.php; this demo does not authenticate or authorize accounts.
 - Admin sidebar links and setup shortcuts navigate to dashboard sections; the displayed records are sample/demo data.
 - Forms redirect to a dashboard to demonstrate the user experience.

@@ -14,6 +14,7 @@ $progress = 67;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/notifications.css">
 </head>
 <body class="dashboard-page">
   <div class="app-shell">
@@ -30,9 +31,8 @@ $progress = 67;
 
       <nav class="sidebar-nav">
         <a class="nav-item active" href="#overview"><span>⌂</span> Overview</a>
-        <a class="nav-item" href="#clearance"><span>✓</span> My Clearance</a>
+        <a class="nav-item" href="student_clearance.php"><span>✓</span> My Clearance</a>
         <a class="nav-item" href="#requirements"><span>▤</span> Requirements</a>
-        <a class="nav-item" href="#notifications"><span>◉</span> Notifications <em>3</em></a>
         <a class="nav-item" href="#profile"><span>○</span> Profile</a>
       </nav>
 
@@ -54,7 +54,13 @@ $progress = 67;
           <h1>Student Clearance</h1>
         </div>
         <div class="topbar-actions">
-          <button class="icon-button" data-toast="You have 3 unread notifications.">🔔<span class="notification-dot"></span></button>
+          <button class="icon-button" type="button" aria-label="Notifications" data-toast="You have 3 unread notifications.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+              <path d="M10 21h4"></path>
+            </svg>
+            <span class="notification-dot"></span>
+          </button>
           <div class="profile-chip">
             <div class="avatar">JI</div>
             <div><strong><?= htmlspecialchars($studentName) ?></strong><small><?= htmlspecialchars($studentId) ?></small></div>
@@ -69,7 +75,7 @@ $progress = 67;
             <span class="welcome-label">CURRENT CLEARANCE PERIOD</span>
             <h2>Good day, <?= htmlspecialchars(explode(' ', $studentName)[0]) ?>.</h2>
             <p>Your clearance is moving forward. Complete the remaining requirements to finish your semester clearance.</p>
-            <button class="btn btn-light" data-toast="Your request is already active in this demo.">View Active Request <span>→</span></button>
+            <a class="btn btn-light" href="student_clearance.php">View Active Request <span>→</span></a>
           </div>
           <div class="progress-orb" style="--progress: <?= (int)$progress ?>">
             <div class="orb-inner">
@@ -85,7 +91,7 @@ $progress = 67;
             <div><span>Approved Offices</span><strong>4</strong><small>of 6 offices</small></div>
           </article>
           <article class="stat-card">
-            <div class="stat-icon pending">⌛</div>
+            <div class="stat-icon pending">◷</div>
             <div><span>Pending</span><strong>1</strong><small>awaiting review</small></div>
           </article>
           <article class="stat-card">

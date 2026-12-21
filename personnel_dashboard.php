@@ -1,19 +1,33 @@
 ﻿<?php
-// Shared dashboard for Personnel accounts (Clearing Officers and Faculty Members).
 // Demo data only. In the real system the office and role come from the logged-in account.
-$personnelName = 'Maria Lopez';
-$office        = 'Library';
-$roleLabel     = 'Clearing Officer'; // or 'Faculty Member'
+$isClearingOfficer = isset($dashboardRole) && $dashboardRole === 'clearing_officer';
+$personnelName = $isClearingOfficer ? 'Carlos Reyes' : 'Maria Lopez';
+$office        = $isClearingOfficer
+  ? (isset($dashboardOffice) ? $dashboardOffice : 'Library')
+  : 'Academic Department';
+$roleLabel     = $isClearingOfficer ? 'Clearing Officer' : 'Faculty Member';
+$dashboardTitle = $isClearingOfficer ? 'Clearing Officer Dashboard' : 'Faculty Dashboard';
+$portalLabel    = $isClearingOfficer ? 'Clearing Officer Portal' : 'Faculty Portal';
 $initials      = '';
 foreach (explode(' ', $personnelName) as $part) { $initials .= strtoupper(substr($part, 0, 1)); }
 
-// Requirements this office checks for each request
-$checks = ['No unreturned books', 'No unpaid library fines', 'Library card surrendered'];
+$officeChecks = [
+  'Library' => ['No unreturned books', 'No unpaid library fines', 'Library card surrendered'],
+  'Records' => ['Student record verified', 'No pending record corrections', 'Required records complete'],
+  'Records Office' => ['Student record verified', 'No pending record corrections', 'Required records complete'],
+  'Registrar\'s Office' => ['Enrollment record verified', 'Student details confirmed', 'Required documents complete'],
+  'Accounting Office' => ['Account balance verified', 'No unpaid fees', 'Payment records complete'],
+  'Student Affairs' => ['Conduct record reviewed', 'Required forms complete', 'Office approval recorded'],
+  'Academic Department' => ['Adviser confirmation received', 'Program requirements reviewed', 'Department approval recorded'],
+];
+$checks = $isClearingOfficer
+  ? (isset($officeChecks[$office]) ? $officeChecks[$office] : ['Student record reviewed', 'Office requirements checked', 'Office decision recorded'])
+  : $officeChecks['Academic Department'];
 
 // Sample requests, oldest first. flags: 1 = requirement met, 0 = not met
 $requests = [
   ['name' => 'Paolo Garcia',    'id' => '2026-10152', 'program' => 'BS Information Technology', 'year' => '2nd Year', 'submitted' => 'Dec 3, 2026', 'status' => 'pending',  'flags' => '011', 'remarks' => ''],
-  ['name' => 'Mika Dela Cruz',  'id' => '2026-10415', 'program' => 'BS Nursing',                'year' => '4th Year', 'submitted' => 'Dec 3, 2026', 'status' => 'returned', 'flags' => '101', 'remarks' => 'Library fine of the overdue book is still unpaid. Settle it at the library counter, then resubmit.'],
+  ['name' => 'Mika Dela Cruz',  'id' => '2026-10415', 'program' => 'BS Nursing',                'year' => '4th Year', 'submitted' => 'Dec 3, 2026', 'status' => 'returned', 'flags' => '101', 'remarks' => 'A required supporting document is missing. Please upload it and resubmit.'],
   ['name' => 'Sam Cruz',        'id' => '2026-10388', 'program' => 'BS Education',              'year' => '3rd Year', 'submitted' => 'Dec 4, 2026', 'status' => 'pending',  'flags' => '111', 'remarks' => ''],
   ['name' => 'Jamie Reyes',     'id' => '2026-10274', 'program' => 'BS Accountancy',            'year' => '4th Year', 'submitted' => 'Dec 5, 2026', 'status' => 'pending',  'flags' => '110', 'remarks' => ''],
   ['name' => 'Alex Santos',     'id' => '2026-10311', 'program' => 'BS Information Technology', 'year' => '4th Year', 'submitted' => 'Dec 5, 2026', 'status' => 'pending',  'flags' => '111', 'remarks' => ''],
@@ -22,9 +36,9 @@ $requests = [
 ];
 
 $deficiencies = [
-  ['name' => 'Mika Dela Cruz', 'type' => 'Unpaid fine',      'desc' => 'Overdue book "Database Systems", fine unpaid',  'date' => 'Dec 3, 2026', 'open' => true],
-  ['name' => 'Paolo Garcia',   'type' => 'Unreturned item',  'desc' => 'Reference book "Networking Basics" not returned', 'date' => 'Dec 3, 2026', 'open' => true],
-  ['name' => 'Jamie Reyes',    'type' => 'Unpaid fine',      'desc' => 'Lost library card replacement fee',               'date' => 'Dec 1, 2026', 'open' => false],
+  ['name' => 'Mika Dela Cruz', 'type' => 'Missing document', 'desc' => 'Required supporting document has not been submitted', 'date' => 'Dec 3, 2026', 'open' => true],
+  ['name' => 'Paolo Garcia',   'type' => 'Unresolved item',  'desc' => 'An office requirement is still pending',              'date' => 'Dec 3, 2026', 'open' => true],
+  ['name' => 'Jamie Reyes',    'type' => 'Incomplete record','desc' => 'A required clearance item needs attention',            'date' => 'Dec 1, 2026', 'open' => false],
 ];
 ?>
 <!DOCTYPE html>
@@ -32,11 +46,12 @@ $deficiencies = [
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>E-Clearance | Personnel Dashboard</title>
+  <title>E-Clearance | <?= htmlspecialchars($dashboardTitle) ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . '/assets/css/style.css') ?>">
+  <link rel="stylesheet" href="assets/css/notifications.css?v=<?= @filemtime(__DIR__ . '/assets/css/notifications.css') ?>">
 </head>
 <body class="dashboard-page">
   <div class="app-shell">
@@ -45,7 +60,7 @@ $deficiencies = [
         <img src="assets/images/csa-logo.png" alt="Colegio San Agustin – Biñan" class="csa-logo">
         <div>
           <strong>E-Clearance</strong>
-          <small>Personnel Portal</small>
+          <small><?= htmlspecialchars($portalLabel) ?></small>
         </div>
       </div>
 
@@ -58,8 +73,8 @@ $deficiencies = [
 
       <div class="sidebar-help">
         <span class="help-icon">?</span>
-        <strong>Personnel account</strong>
-        <p>Used by clearing officers and faculty members to review requests for their office.</p>
+        <strong><?= $isClearingOfficer ? 'Clearing officer account' : 'Faculty account' ?></strong>
+        <p><?= $isClearingOfficer ? 'Review clearance requirements for your assigned office.' : 'Review clearance requests for your academic department.' ?></p>
         <button class="text-button" data-toast="Support contact is a demo feature.">Get help</button>
       </div>
 
@@ -71,10 +86,15 @@ $deficiencies = [
         <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
         <div class="topbar-title">
           <p>Academic Year 2026–2027</p>
-          <h1>Personnel Dashboard</h1>
+          <h1><?= htmlspecialchars($dashboardTitle) ?></h1>
         </div>
         <div class="topbar-actions">
-          <button class="icon-button" aria-label="Notifications" data-toast="You have no new notifications.">🔔</button>
+          <button class="icon-button" type="button" aria-label="Notifications" data-toast="You have no new notifications.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+              <path d="M10 21h4"></path>
+            </svg>
+          </button>
           <div class="profile-chip">
             <div class="avatar"><?= htmlspecialchars($initials) ?></div>
             <div><strong><?= htmlspecialchars($personnelName) ?></strong><small><?= htmlspecialchars($office) ?> · <?= htmlspecialchars($roleLabel) ?></small></div>
@@ -105,7 +125,7 @@ $deficiencies = [
 
           <div class="stats-grid">
             <article class="stat-card">
-              <div class="stat-icon pending">⌛</div>
+              <div class="stat-icon pending">◷</div>
               <div><span>Pending Review</span><strong data-stat="pending">0</strong><small>awaiting your action</small></div>
             </article>
             <article class="stat-card">
