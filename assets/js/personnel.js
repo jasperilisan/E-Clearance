@@ -12,6 +12,8 @@
   const remarks = document.getElementById('reviewRemarks');
   const checks = Array.from(dialog.querySelectorAll('input[data-check]'));
   const toastFn = (msg) => (typeof window.showToast === 'function' ? window.showToast(msg) : null);
+  const canSign = document.body.dataset.clearanceSigningOpen === '1';
+  const signingMessage = document.body.dataset.clearanceSigningMessage || 'Signing is currently closed.';
 
   const STATUS = {
     pending:  { label: 'Pending',  cls: 'waiting' },
@@ -21,6 +23,13 @@
 
   let activeFilter = 'all';
   let current = null;
+
+  if (!canSign) {
+    ['approveBtn', 'returnBtn', 'deficiencyBtn'].forEach((id) => {
+      document.getElementById(id).disabled = true;
+    });
+    document.querySelector('#defForm button[type="submit"]').disabled = true;
+  }
 
   const formatDate = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const formatTime = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -40,6 +49,7 @@
     pill.textContent = open ? 'Open' : 'Resolved';
     const btn = row.querySelector('.resolve-btn');
     btn.hidden = !open;
+    btn.disabled = !canSign;
   }
 
   function recount() {
@@ -108,14 +118,16 @@
 
   function openReview(row) {
     current = row;
-    const readonly = row.dataset.status !== 'pending';
+    const readonly = row.dataset.status !== 'pending' || !canSign;
     document.getElementById('review-title').textContent = row.dataset.name;
     document.getElementById('reviewMeta').textContent = row.dataset.id + ' · ' + row.dataset.program;
 
     const s = STATUS[row.dataset.status];
     const badge = document.getElementById('reviewStatus');
     badge.className = 'review-status ' + s.cls;
-    badge.textContent = readonly ? 'Already ' + s.label.toLowerCase() : 'Awaiting your review · submitted ' + row.dataset.submitted;
+    badge.textContent = !canSign
+      ? signingMessage
+      : (readonly ? 'Already ' + s.label.toLowerCase() : 'Awaiting your review · submitted ' + row.dataset.submitted);
 
     const flags = row.dataset.flags.split('');
     checks.forEach((box, i) => {
@@ -150,6 +162,7 @@
 
   document.getElementById('approveBtn').addEventListener('click', () => {
     if (!current) return;
+    if (!canSign) { toastFn(signingMessage); return; }
     if (!checks.every((box) => box.checked)) {
       toastFn('All requirements must be met to approve. Return the request or record a deficiency.');
       return;
@@ -165,6 +178,7 @@
 
   document.getElementById('returnBtn').addEventListener('click', () => {
     if (!current) return;
+    if (!canSign) { toastFn(signingMessage); return; }
     const text = remarks.value.trim();
     if (!text) {
       remarks.classList.add('invalid');
@@ -184,6 +198,7 @@
 
   document.getElementById('deficiencyBtn').addEventListener('click', () => {
     if (!current) return;
+    if (!canSign) { toastFn(signingMessage); return; }
     const name = current.dataset.name;
     closeReview();
     document.getElementById('defStudent').value = name;
@@ -197,6 +212,7 @@
   defBody.addEventListener('click', (e) => {
     const btn = e.target.closest('.resolve-btn');
     if (!btn) return;
+    if (!canSign) { toastFn(signingMessage); return; }
     const row = btn.closest('tr');
     row.dataset.open = '0';
     renderDeficiency(row);
@@ -207,6 +223,7 @@
 
   document.getElementById('defForm').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (!canSign) { toastFn(signingMessage); return; }
     const student = document.getElementById('defStudent');
     const type = document.getElementById('defType');
     const desc = document.getElementById('defDesc');

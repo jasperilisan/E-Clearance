@@ -1,6 +1,11 @@
 ﻿<?php
 // Demo data only. In the real system the office and role come from the logged-in account.
 $isClearingOfficer = isset($dashboardRole) && $dashboardRole === 'clearing_officer';
+require_once __DIR__ . '/includes/clearance_schedule_store.php';
+$clearanceSchedule = clearance_schedule_load();
+$clearanceScheduleStatus = clearance_schedule_status($clearanceSchedule);
+$canSignClearance = $clearanceScheduleStatus['state'] === 'signing-open';
+$signingMessage = clearance_schedule_signing_message($clearanceSchedule);
 $personnelName = $isClearingOfficer ? 'Carlos Reyes' : 'Maria Lopez';
 $office        = $isClearingOfficer
   ? (isset($dashboardOffice) ? $dashboardOffice : 'Library')
@@ -53,7 +58,7 @@ $deficiencies = [
   <link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(__DIR__ . '/assets/css/style.css') ?>">
   <link rel="stylesheet" href="assets/css/notifications.css?v=<?= @filemtime(__DIR__ . '/assets/css/notifications.css') ?>">
 </head>
-<body class="dashboard-page">
+<body class="dashboard-page" data-clearance-signing-open="<?= $canSignClearance ? '1' : '0' ?>" data-clearance-signing-message="<?= htmlspecialchars($signingMessage) ?>">
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
@@ -104,6 +109,8 @@ $deficiencies = [
       </header>
 
       <div class="dashboard-content">
+        <?php include __DIR__ . '/includes/clearance_schedule_notice.php'; ?>
+
         <section class="admin-nav-section" id="overview">
           <div class="welcome-card">
             <div class="welcome-copy">

@@ -22,7 +22,8 @@ Important
 - The login page includes a demo selector for student, faculty, clearing officer, and admin views.
 - Clearing officer requirements are configured for the assigned office, including Library, Records, Registrar's Office, Accounting Office, and Student Affairs.
 - Selecting Admin opens admin_dashboard.php; this demo does not authenticate or authorize accounts.
-- Admin sidebar links and setup shortcuts navigate to dashboard sections; the displayed records are sample/demo data.
+- Admin dashboard tables display sample/demo records.
+- Admins can save the request-opening and signing dates; the schedule is stored in database\clearance_schedule.json and displayed on student and staff pages. Staff review/signing controls are disabled outside the signing dates. This demo schedule is not authenticated or database-backed, and it does not yet include a student request-submission workflow.
 - Forms redirect to a dashboard to demonstrate the user experience.
 - Dashboard data is sample/demo data and can be replaced later with PHP/MySQL data.
 

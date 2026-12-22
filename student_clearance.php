@@ -3,6 +3,8 @@ $studentName = 'Jasper Ilisan';
 $studentId = '2026-10482';
 $profileInitials = 'JI';
 $subjectRows = range(1, 8);
+require_once __DIR__ . '/includes/clearance_schedule_store.php';
+$clearanceSchedule = clearance_schedule_load();
 $offices = [
   'Digital Printing In-Charge',
   'VP for Student Affair Office',
@@ -93,6 +95,8 @@ $offices = [
             <button class="btn btn-primary" type="button" onclick="window.print()">Print Form</button>
           </div>
         </div>
+
+        <?php include __DIR__ . '/includes/clearance_schedule_notice.php'; ?>
 
         <article class="clearance-paper" aria-label="Student clearance form">
           <div class="clearance-paper-meta">

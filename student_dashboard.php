@@ -3,6 +3,8 @@ $studentName = 'Jasper Ilisan';
 $studentId = '2026-10482';
 $program = 'BS Information Technology';
 $progress = 67;
+require_once __DIR__ . '/includes/clearance_schedule_store.php';
+$clearanceSchedule = clearance_schedule_load();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -84,6 +86,8 @@ $progress = 67;
             </div>
           </div>
         </div>
+
+        <?php include __DIR__ . '/includes/clearance_schedule_notice.php'; ?>
 
         <div class="stats-grid">
           <article class="stat-card">

@@ -111,7 +111,7 @@ $appName = 'E-Clearance';
           </button>
         </form>
 
-        <p class="security-note"><span>🔒</span> Your information is protected and used only for official clearance transactions.</p>
+        <p class="security-note"><span class="security-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path><path d="M12 14v3"></path></svg></span> Your information is protected and used only for official clearance transactions.</p>
       </div>
     </main>
   </div>

@@ -297,7 +297,8 @@
 
   .clearance-form-page .sidebar,
   .clearance-form-page .topbar,
-  .clearance-toolbar {
+  .clearance-toolbar,
+  .clearance-schedule-notice {
     display: none !important;
   }
 

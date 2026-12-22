@@ -1,5 +1,46 @@
 <?php
 $adminName = 'System Administrator';
+require_once __DIR__ . '/includes/clearance_schedule_store.php';
+
+$schedule = clearance_schedule_load();
+$scheduleMessage = '';
+$scheduleMessageType = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_clearance_schedule'])) {
+  $dates = [];
+  foreach (['request_open_date', 'signing_start_date', 'signing_end_date'] as $field) {
+    $dates[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? trim($_POST[$field]) : '';
+  }
+
+  if (!clearance_schedule_valid_date($dates['request_open_date'])
+      || !clearance_schedule_valid_date($dates['signing_start_date'])
+      || !clearance_schedule_valid_date($dates['signing_end_date'])) {
+    $scheduleMessage = 'Enter a valid date for all three schedule fields.';
+    $scheduleMessageType = 'error';
+    $schedule = array_merge($schedule, $dates);
+  } elseif ($dates['request_open_date'] > $dates['signing_start_date']
+      || $dates['signing_start_date'] > $dates['signing_end_date']) {
+    $scheduleMessage = 'Dates must be ordered: request opening, signing start, then signing end.';
+    $scheduleMessageType = 'error';
+    $schedule = array_merge($schedule, $dates);
+  } else {
+    try {
+      $schedule = clearance_schedule_save(
+        $dates['request_open_date'],
+        $dates['signing_start_date'],
+        $dates['signing_end_date']
+      );
+      $scheduleMessage = 'Clearance schedule saved.';
+      $scheduleMessageType = 'success';
+    } catch (RuntimeException $error) {
+      $scheduleMessage = $error->getMessage();
+      $scheduleMessageType = 'error';
+      $schedule = array_merge($schedule, $dates);
+    }
+  }
+}
+
+$scheduleStatus = clearance_schedule_status(clearance_schedule_load());
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -27,9 +68,8 @@ $adminName = 'System Administrator';
       <nav class="sidebar-nav">
         <a class="nav-item active" href="#overview"><span>⌂</span> Overview</a>
         <a class="nav-item" href="#monitoring"><span>▤</span> Clearance Monitoring</a>
-        <a class="nav-item" href="#management"><span>⚙</span> System Setup</a>
+        <a class="nav-item" href="#schedule"><span>▦</span> Clearance Schedule</a>
         <a class="nav-item" href="#users"><span>♙</span> Users &amp; Roles</a>
-        <a class="nav-item" href="#offices"><span>▣</span> Offices &amp; Requirements</a>
         <a class="nav-item" href="#routing"><span>↗</span> Routing Rules</a>
         <a class="nav-item" href="#history"><span>◷</span> Transaction History</a>
       </nav>
@@ -37,7 +77,7 @@ $adminName = 'System Administrator';
       <div class="sidebar-help">
         <span class="help-icon">?</span>
         <strong>Administrator tools</strong>
-        <p>Manage users, offices, requirements, and clearance routing.</p>
+        <p>Set clearance dates, manage user access, and monitor routing.</p>
         <button class="text-button" data-toast="Administrator support is a demo feature.">Get help</button>
       </div>
 
@@ -75,32 +115,41 @@ $adminName = 'System Administrator';
             <p>Monitor requests across offices and maintain the rules that determine each student's clearance route.</p>
             <a class="btn btn-light" href="#routing">Review Routing Rules <span>→</span></a>
           </div>
-          <div class="progress-orb admin-orb" style="--progress: 55">
-            <div class="orb-inner">
-              <strong>55%</strong>
-              <span>Completed</span>
-            </div>
-          </div>
         </div>
+        </section>
 
-        <div class="stats-grid">
-          <article class="stat-card">
-            <div class="stat-icon route">▤</div>
-            <div><span>Total Requests</span><strong>42</strong><small>this clearance period</small></div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon pending">◷</div>
-            <div><span>Pending</span><strong>14</strong><small>awaiting office review</small></div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon action">!</div>
-            <div><span>Returned</span><strong>5</strong><small>student action required</small></div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-icon approved">✓</div>
-            <div><span>Completed</span><strong>23</strong><small>all applicable offices approved</small></div>
-          </article>
-        </div>
+        <section class="panel admin-history-panel admin-nav-section" id="schedule">
+          <div class="panel-header">
+            <div><span class="section-kicker">Academic year 2026–2027</span><h3>Clearance Schedule</h3></div>
+            <span class="status-pill active-status"><?= htmlspecialchars($scheduleStatus['label']) ?></span>
+          </div>
+          <div class="clearance-schedule-content">
+            <p class="schedule-status-message"><?= htmlspecialchars($scheduleStatus['message']) ?></p>
+            <?php if ($scheduleMessage !== ''): ?>
+            <p class="schedule-feedback <?= htmlspecialchars($scheduleMessageType) ?>" role="<?= $scheduleMessageType === 'error' ? 'alert' : 'status' ?>">
+              <?= htmlspecialchars($scheduleMessage) ?>
+            </p>
+            <?php endif; ?>
+            <form class="clearance-schedule-form" method="post">
+              <input type="hidden" name="save_clearance_schedule" value="1">
+              <div class="form-group">
+                <label for="requestOpenDate">Students can start requesting</label>
+                <input type="date" id="requestOpenDate" name="request_open_date" value="<?= htmlspecialchars((string)$schedule['request_open_date']) ?>" required>
+              </div>
+              <div class="form-group">
+                <label for="signingStartDate">Signing starts</label>
+                <input type="date" id="signingStartDate" name="signing_start_date" value="<?= htmlspecialchars((string)$schedule['signing_start_date']) ?>" required>
+              </div>
+              <div class="form-group">
+                <label for="signingEndDate">Signing ends</label>
+                <input type="date" id="signingEndDate" name="signing_end_date" value="<?= htmlspecialchars((string)$schedule['signing_end_date']) ?>" required>
+              </div>
+              <button class="btn btn-primary" type="submit">Save Schedule</button>
+            </form>
+            <?php if ($schedule['updated_at'] !== null): ?>
+            <small class="schedule-updated">Last updated <?= htmlspecialchars(clearance_schedule_format_date(substr($schedule['updated_at'], 0, 10))) ?></small>
+            <?php endif; ?>
+          </div>
         </section>
 
         <div class="admin-content-grid">
@@ -124,29 +173,6 @@ $adminName = 'System Administrator';
               </table>
             </div>
           </section>
-
-          <section class="panel admin-management-panel admin-nav-section" id="management">
-            <div class="panel-header">
-              <div><span class="section-kicker">Configuration</span><h3>System Setup</h3></div>
-            </div>
-            <div class="admin-management-list">
-              <a class="admin-management-item" href="#users">
-                <span class="admin-management-icon">♙</span>
-                <span><strong>Users and Roles</strong><small>Manage student, faculty, officer, and admin accounts</small></span>
-                <span class="admin-management-arrow">→</span>
-              </a>
-              <a class="admin-management-item" href="#offices">
-                <span class="admin-management-icon">▣</span>
-                <span><strong>Offices and Requirements</strong><small>Maintain participating offices and clearance requirements</small></span>
-                <span class="admin-management-arrow">→</span>
-              </a>
-              <a class="admin-management-item" href="#routing">
-                <span class="admin-management-icon">↗</span>
-                <span><strong>Routing Rules</strong><small>Set conditions by program, year level, and requirements</small></span>
-                <span class="admin-management-arrow">→</span>
-              </a>
-            </div>
-          </section>
         </div>
 
         <section class="panel admin-history-panel admin-nav-section" id="users">
@@ -154,37 +180,29 @@ $adminName = 'System Administrator';
             <div><span class="section-kicker">Account directory</span><h3>Users and Roles</h3></div>
             <span class="status-pill active-status">Demo records</span>
           </div>
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead>
-                <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Demo Administrator</td><td>admin@example.test</td><td>Administrator</td><td><span class="mini-status success">Active</span></td></tr>
-                <tr><td>Demo Faculty</td><td>faculty@example.test</td><td>Faculty</td><td><span class="mini-status success">Active</span></td></tr>
-                <tr><td>Demo Clearing Officer</td><td>officer@example.test</td><td>Clearing Officer</td><td><span class="mini-status success">Active</span></td></tr>
-                <tr><td>Demo Student</td><td>student@example.test</td><td>Student</td><td><span class="mini-status success">Active</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="panel admin-history-panel admin-nav-section" id="offices">
-          <div class="panel-header">
-            <div><span class="section-kicker">Clearance setup</span><h3>Offices and Requirements</h3></div>
-            <span class="status-pill active-status">Demo rules</span>
+          <div class="admin-user-filters" role="search" aria-label="Filter users">
+            <label class="sr-only" for="userRoleFilter">Filter by role</label>
+            <select class="table-search" id="userRoleFilter">
+              <option value="">All roles</option>
+              <option value="administrator">Administrator</option>
+              <option value="faculty">Faculty</option>
+              <option value="clearing-officer">Clearing Officer</option>
+              <option value="student">Student</option>
+            </select>
+            <label class="sr-only" for="userIdSearch">Search by ID number</label>
+            <input class="table-search" type="search" id="userIdSearch" placeholder="Search ID number">
           </div>
           <div class="admin-table-wrap">
-            <table class="admin-table">
+            <table class="admin-table" id="usersTable">
               <thead>
-                <tr><th>Office</th><th>Requirement</th><th>Applies to</th></tr>
+                <tr><th>Name</th><th>ID Number</th><th>Email</th><th>Role</th><th>Status</th></tr>
               </thead>
               <tbody>
-                <tr><td>Registrar's Office</td><td>Student record verification</td><td>All students</td></tr>
-                <tr><td>Library</td><td>Books and penalties</td><td>Students with library obligations</td></tr>
-                <tr><td>Accounting Office</td><td>Account balance</td><td>Students with outstanding balances</td></tr>
-                <tr><td>Academic Department</td><td>Department approval</td><td>Student's academic program</td></tr>
-                <tr><td>Laboratory / Equipment Office</td><td>Equipment accountability</td><td>Applicable programs and records</td></tr>
+                <tr data-role="administrator" data-id="ADM-0001"><td>Demo Administrator</td><td>ADM-0001</td><td>admin@example.test</td><td>Administrator</td><td><span class="mini-status success">Active</span></td></tr>
+                <tr data-role="faculty" data-id="FAC-0001"><td>Demo Faculty</td><td>FAC-0001</td><td>faculty@example.test</td><td>Faculty</td><td><span class="mini-status success">Active</span></td></tr>
+                <tr data-role="clearing-officer" data-id="OFF-0001"><td>Demo Clearing Officer</td><td>OFF-0001</td><td>officer@example.test</td><td>Clearing Officer</td><td><span class="mini-status success">Active</span></td></tr>
+                <tr data-role="student" data-id="2026-10482"><td>Demo Student</td><td>2026-10482</td><td>student@example.test</td><td>Student</td><td><span class="mini-status success">Active</span></td></tr>
+                <tr class="table-empty" id="usersEmpty" hidden><td colspan="5">No users match these filters.</td></tr>
               </tbody>
             </table>
           </div>
@@ -234,5 +252,6 @@ $adminName = 'System Administrator';
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/admin.js"></script>
 </body>
 </html>
